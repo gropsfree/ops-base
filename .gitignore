@@ -1,0 +1,17 @@
+.DS_Store
+Thumbs.db
+Desktop.ini
+
+.vscode/
+.idea/
+
+.env
+.env.*
+
+node_modules/
+
+**/meta/reputation/
+
+eval/logs/*.jsonl
+.claude/logs/
+.claude/agent-cache.json

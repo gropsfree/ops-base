@@ -1,0 +1,4 @@
+{
+  "platform": "ubuntu",
+  "install": "bash .claude/scripts/install-claude-code.sh && bun install --frozen-lockfile"
+}

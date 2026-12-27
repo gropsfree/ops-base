@@ -1,0 +1,20 @@
+{
+  "compilerOptions": {
+    "target": "ESNext",
+    "module": "ESNext",
+    "moduleResolution": "bundler",
+    "types": ["node"],
+    "strict": true,
+    "noEmit": true,
+    "skipLibCheck": true,
+    "allowImportingTsExtensions": true,
+    "moduleDetection": "force"
+  },
+  "include": [
+    "src/outbox.ts",
+    ".claude/scripts/deliver-outbox.ts",
+    ".claude/scripts/init-outbox.ts",
+    ".claude/scripts/prune-journal.ts",
+    ".claude/scripts/watch-members.ts"
+  ]
+}

@@ -1,0 +1,12 @@
+id: ARTIFACT_ID
+purpose: Say what this agent is for.
+version: "1.0.0"
+behavior_version: "1.0.0"
+card:
+  name: ARTIFACT_ID
+  when_to_use: Say when to use this agent.
+  not_when: Say when not to use this agent.
+  input: Say what the agent needs.
+  output: Say what the agent returns.
+tools: []
+peers: []

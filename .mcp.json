@@ -1,0 +1,8 @@
+{
+  "mcpServers": {
+    "ops-catalog": {
+      "command": "bun",
+      "args": ["src/mcp-catalog.ts"]
+    }
+  }
+}

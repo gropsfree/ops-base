@@ -1,0 +1,8 @@
+{
+  "automationName": "journal-retention",
+  "promptFile": ".claude/automations/journal-retention.md",
+  "journalDir": ".claude/journal",
+  "cron": "0 3 * * *",
+  "model": "Grok 4.7 Extra High",
+  "modelId": "grok-4.7-xhigh"
+}

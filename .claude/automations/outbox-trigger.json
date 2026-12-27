@@ -1,0 +1,11 @@
+{
+  "branch": "outbox",
+  "membersDir": ".claude/profiles",
+  "journalDir": ".claude/journal",
+  "maxAttempts": 10,
+  "claimLeaseMs": 900000,
+  "automationName": "outbox-trigger",
+  "promptFile": ".claude/automations/outbox-trigger.md",
+  "model": "Grok 4.7 Extra High",
+  "modelId": "grok-4.7-xhigh"
+}
