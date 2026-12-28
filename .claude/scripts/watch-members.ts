@@ -87,7 +87,7 @@ export async function watchMembers(
 ): Promise<number> {
   const { given, fetchFn = fetch, init = runInit, remote = "origin", log = console.log } = options;
   if (teamKey.length === 0) {
-    log("NOT_SET CURSOR_TEAM_API_KEY");
+    log("NOT_SET GROK_TEAM_API_KEY");
     return 1;
   }
   const welcome = welcomeText(readFileSync(join(root, SKILL), "utf8"));
@@ -144,7 +144,7 @@ if (import.meta.main) {
     console.error('usage: watch-members.ts [--name <cursor-user-id> "<name>"]');
     process.exit(1);
   }
-  process.exit(await watchMembers(process.cwd(), process.env.CURSOR_TEAM_API_KEY ?? "", {
+  process.exit(await watchMembers(process.cwd(), process.env.GROK_TEAM_API_KEY ?? "", {
     given: flag === undefined ? {} : { [id]: name },
     remote: process.env.JOURNAL_REMOTE ?? "origin",
   }));

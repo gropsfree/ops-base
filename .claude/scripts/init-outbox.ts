@@ -32,7 +32,7 @@ import {
   type TriggerConfig,
 } from "../../src/outbox.ts";
 
-const cursorKey = process.env.CURSOR_API_KEY || process.env.CLOUD_AGENTS_KEY || "";
+const cursorKey = process.env.GROK_API_KEY || process.env.CLOUD_AGENTS_KEY || "";
 if (cursorKey.length === 0) {
   console.log("NOT_SET");
   process.exit(1);
@@ -49,7 +49,7 @@ if (!isSecretPlaceholder(cursorKey)) {
   );
   console.log(secret.status);
   if (secret.status === 0 || secret.status === 401) process.exit(1);
-  // HTTP secrets are not open to every team. Delivery then uses the CURSOR_API_KEY the host already saved.
+  // HTTP secrets are not open to every team. Delivery then uses the GROK_API_KEY the host already saved.
   if (secret.status !== 200 && secret.status !== 201) console.log(`SECRET_NOT_SAVED ${secret.status}`);
 }
 

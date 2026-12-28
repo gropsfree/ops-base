@@ -91,7 +91,7 @@ if (branch === OUTBOX_BRANCH) {
   const bySubject = isNewMemberSignal(subject);
   const changed = git(["show", "--format=", "--name-only", sha]).split("\n").filter((path) => path.startsWith("outbox/"));
   if (bySubject || changed.some((path) => isNewMemberSignal(readText(path)))) {
-    failed = (await watchMembers(root, process.env.CURSOR_TEAM_API_KEY ?? "", { remote })) !== 0;
+    failed = (await watchMembers(root, process.env.GROK_TEAM_API_KEY ?? "", { remote })) !== 0;
     if (bySubject) process.exit(failed ? 1 : 0);
   }
 }
@@ -146,7 +146,7 @@ if (pending.length === 0) {
   process.exit(failed ? 1 : 0);
 }
 
-const apiKey = process.env.CURSOR_API_KEY || process.env.CLOUD_AGENTS_KEY || "";
+const apiKey = process.env.GROK_API_KEY || process.env.CLOUD_AGENTS_KEY || "";
 const repoUrl = agentRepoUrl(root);
 
 async function sendFollowUp(profile: MemberProfile, claimed: DeliveryMark, agentId: string, text: string, now: number): Promise<void> {

@@ -31,29 +31,29 @@ If a person added the key, a question in Cursor format appears in their Cursor c
 
 Order: Grok by default → optional Anthropic key → premium question in Cursor format → physical click → `scripts/claude-oneshot.ts` switches to premium.
 
-The repository is already in the cloud. The assistant works in the Cursor cloud environment. The key and the secret are set in the Cursor Cloud settings.
+The repository is already in the cloud. The assistant works in the Cursor cloud environment. Keys, the catalog read token, and other secrets are set in the Cursor Cloud settings.
 
 ## Who does what
 
-- **Domain owner or host.** Signs in to Cursor Cloud and sets up the environment and message delivery once. A domain is the workspace of one team. When the host sets themselves up, they go through step 1 and work on Grok. If the host wants premium, they go through steps 2–4 and add their own personal key `ANTHROPIC_API_KEY` to their Cursor Cloud settings. The key is personal: the host enters their own.
+- **Domain owner or host.** Signs in to Cursor Cloud and sets up the environment, the catalog read token, and message delivery once. A domain is the workspace of one team. When the host sets themselves up, they go through step 1 and work on Grok. If the host wants premium, they go through steps 2–4 and add their own personal key `ANTHROPIC_API_KEY` to their Cursor Cloud settings. The key is personal: the host enters their own. Only the host does step 5, once for the whole team: personal secrets `OPS_CATALOG_READ_TOKEN`, `GROK_API_KEY`, and `GROK_TEAM_API_KEY`, then the two automations. In the Grops workshop cloud the host also saves the leftover-cleanup secret and automations named in `specs/harness.md`.
 - **Member.** Installs nothing. First gets a Cursor account. In that account, Grok LLM in the member's own chat explains that the Anthropic key is optional and, if the member wants it, steps 2–4: get their own Anthropic Console key and save it as the Runtime Secret `ANTHROPIC_API_KEY` in their Cursor Cloud settings. The key stays personal. Then the member gets a welcome in their personal cloud chat, with or without the key.
 - **Cloud assistant.** Works in Cursor Cloud on this repository. Can walk you through the steps. It does not ask for the key in the chat and does not show it itself.
 
-Only the host does step 5, once for the whole team. Everyone goes through step 1. Only a person who wants premium goes through steps 2–4: both the host and a member.
+Only the host does step 5, once for the whole team. Everyone goes through step 1. Only a person who wants premium goes through steps 2–4: both the host and a member. A member does not save `OPS_CATALOG_READ_TOKEN`, `GROK_API_KEY`, or `GROK_TEAM_API_KEY`.
 
 ## Words you will see
 
 - **Cursor Cloud** — Cursor in the cloud: the project, the chat, and the assistant work in the cloud.
 - **Repository** — the cloud folder of the project with all of the team's files.
 - **Anthropic Console key** — a long password for Claude. In this project it is called `ANTHROPIC_API_KEY`. It starts with `sk-ant-`. It is shown once.
-- **Cursor Cloud secret** — a place in the Cursor Cloud settings where you put the key, so that nobody writes it into files or the chat. The type you need is called Runtime Secret: a secret that the cloud assistant sees once it is already running.
+- **Cursor Cloud secret** — a place in the Cursor Cloud settings where you put a key or a token, so that nobody writes it into files or the chat. A **Runtime Secret** is a secret whose real value the cloud assistant sees once it is already running. An **HTTP Secret** is bound to one host: the Ubuntu VM sees only a placeholder `cursor-http-secret-…`, and Cursor's proxy puts the real value into the Bearer header of a request to that host. A team secret is visible to every member's assistant, so the host's keys stay personal secrets.
 - **Claude Code** — the Claude program inside the cloud environment. A short command calls it. A command is a line of text that you pass to the cloud assistant.
 - **The command `claude --bare -p`** — a check: Claude got a question, answered, and closed, without opening a long conversation.
 
 ## Links and what they are for
 
 - [Cursor Cloud](https://cursor.com/agents) — here you open the cloud project and the cloud assistant.
-- [Cursor dashboard](https://cursor.com/dashboard) — here, in Cloud Agents → Secrets, you save the key for the cloud assistant.
+- [Cursor dashboard](https://cursor.com/dashboard) — here, in Cloud Agents → Secrets, you save the keys and the catalog read token for the cloud assistant.
 - [Anthropic Console keys](https://platform.claude.com/keys/api-keys) — here you create the key `ANTHROPIC_API_KEY`. Without it, Claude Code in the cloud will not confirm sign-in.
 - [Claude Code documentation: sign-in](https://code.claude.com/docs/en/authentication) — how a Console key differs from a regular sign-in to a Claude account. This project needs a Console key specifically.
 
@@ -122,27 +122,37 @@ claude --bare -p "say ok"
 
 If after one retry there is still no answer, stop and describe exactly what you see. Do not include the key in this description.
 
-## Step 5. Turn on message delivery once
+## Step 5. Save the host secrets and turn on message delivery once
 
-The domain host does this, once for the whole team. A member does not do this.
+The domain host does this, once for the whole team. A member does not do this. The same host secrets are saved in the Grops workshop cloud and in a client's cloud project.
 
-Why: when someone on the team gets a message, it must reach their personal cloud chat by itself.
+Why: the cloud assistant must read the catalog, and when someone on the team gets a message, it must reach their personal cloud chat by itself.
+
+Do not paste a key or a token into the chat, into an email, or into project files. Do not ask the assistant to print a secret value. The assistant may say only whether a name is set.
 
 A cloud assistant cannot save an automation rule. The host saves the rules in the browser, on the [Cursor Automations page](https://cursor.com/automations). Why this link: this is where the rules of the team are created and turned on.
 
 1. In the [Cursor dashboard](https://cursor.com/dashboard), open **API Keys** and create a user API key. If the team has a Cursor team plan, also create a team API key that can view members.
-2. Open **Cloud Agents**, then **Secrets**, and save both keys as your personal secrets, not as team secrets: every member's assistant would see a team secret. Save the user key as `CURSOR_API_KEY`: choose the type **HTTP Secret** for the host `api.cursor.com` with Bearer if the list has it, otherwise **Runtime Secret**. Save the team key as `CURSOR_TEAM_API_KEY` with the type **Runtime Secret**. Members' chats are created with your key, so a Runtime Secret of yours may be readable in them. This has not been checked yet: before you connect the first member, open one member chat and ask the assistant whether these two names are set, without showing the values. If they are set, stop and tell the Grops team.
-3. On the Automations page, create two rules. For each: choose the team's cloud repository and its default branch, because a scheduled rule starts with no repository; model Grok 4.7 Extra High, Fast off; run as **Me**, because a service account does not get your keys; pull request creation off; and the rule text from the file.
+2. Open **Cloud Agents**, then **Secrets**. Save every secret below as your personal secret, not as a team secret: every member's assistant would see a team secret.
+3. Save the catalog read token as `OPS_CATALOG_READ_TOKEN` with the type **Runtime Secret**. Do not choose **HTTP Secret**, Environment Variable, or Build Secret. The catalog MCP process in the Ubuntu VM puts the environment value into the Bearer header itself, so it must see the real token, not the placeholder `cursor-http-secret-…`. This token is not a subscription key. One read token serves the whole ops project.
+4. Save the user key as `GROK_API_KEY`: choose the type **HTTP Secret** for the host `api.cursor.com` with Bearer if the list has it, otherwise **Runtime Secret**. Cloud Agents calls send the key as Bearer, because the VM sees only a placeholder of an HTTP secret and Cursor's proxy replaces it in the Bearer header. Do not save the name `CLOUD_AGENTS_KEY` by hand: init may write that HTTP secret from `GROK_API_KEY` when HTTP secrets are open to the team.
+5. Save the team key as `GROK_TEAM_API_KEY` with the type **Runtime Secret**. The team member list is read with Basic authentication, so an HTTP secret placeholder would break that call.
+5a. Only in the Grops workshop cloud: save the leftover-cleanup secret named in `specs/harness.md` with the type **Runtime Secret**. Do not choose **HTTP Secret**, Environment Variable, or Build Secret. A client project does not save this secret. Do not paste the token into the chat, and do not ask the assistant to print it.
+6. After you save `OPS_CATALOG_READ_TOKEN`, open a new cloud assistant on this repository. An assistant that is already open may not see the new secret. Ask it to call `ops_nodes_list` with no task. Do not ask it to print the token. **Done if** the answer has no error about the remote catalog. If the local catalog already holds names, success is that list with no remote-catalog error. If the local catalog is empty, published names must also appear. If Origin tools in that chat do not see the catalog namespace, that is not an error: the assistant reads the catalog only through `ops_nodes_list`. A missing or bad token often shows as `catalog repository is unavailable` or `catalog read token is invalid`; the local list still returns, and the process does not crash. Version 1: that list is the one flat published `ops-catalog`. A client with an active subscription API key may publish a node, a supernode, or a genagent through a temporary GitHub repository; after that, every client with an active subscription API key can receive it through the grant. Version 1 has no live/non-live split, no alpha or beta mark, no subscription-level filter, no approve gate, and no client catalog. Those are version 2. The rule is in `specs/catalog.md`.
+7. Members' chats are created with your key, so a Runtime Secret of yours may be readable in them. This has not been checked yet: before you connect the first member, open one member chat and ask the assistant whether `GROK_API_KEY`, `GROK_TEAM_API_KEY`, and `OPS_CATALOG_READ_TOKEN` are set, without showing the values. If they are set, stop and tell the Grops team. In the Grops workshop cloud, also ask whether the leftover-cleanup secret named in `specs/harness.md` is set, without showing the value.
+8. On the Automations page, create two rules. For each: choose the team's cloud repository and its default branch, because a scheduled rule starts with no repository; model Grok 4.7 Extra High, Fast off; run as **Me**, because a service account does not get your keys; pull request creation off; and the rule text from the file.
 
 | Name | Runs | Rule text |
 | --- | --- | --- |
 | `outbox-trigger` | on a push to the `outbox` branch | `.claude/automations/outbox-trigger.md` |
 | `journal-retention` | on the schedule `0 3 * * *`, every night | `.claude/automations/journal-retention.md` |
 
-4. Before saving, check the name, the run, and the file. There is one `outbox-trigger` for the whole team, not one per person, and no rule listens to the `journal` branch.
-5. The rules need the team's cloud repository, not a personal one. The repository must be connected to Cursor Cloud.
+8a. Only in the Grops workshop cloud: create the leftover-cleanup rules named in `specs/harness.md`, with the same model, Fast off, run as **Me**, and pull request creation off. The rule texts are the prompt files named in that spec. A client project does not create these rules. The repository holds the prompts and JSON; the live rules are the ones saved on this page.
 
-**Done if** both rules are saved and turned on.
+9. Before saving, check the name, the run, and the file. There is one `outbox-trigger` for the whole team, not one per person, and no rule listens to the `journal` branch.
+10. The rules need the team's cloud repository, not a personal one. The repository must be connected to Cursor Cloud.
+
+**Done if** the three host secrets are saved as personal secrets with the types above, a new cloud assistant listed the catalog with no remote-catalog error, and both rules are saved and turned on. In the Grops workshop cloud, **Done if** also the leftover-cleanup secret and rules from `specs/harness.md` are saved and turned on.
 
 Without `outbox-trigger`, messages do not arrive by themselves. Without it or without a team plan, the host connects each member by hand in step 6.
 
@@ -192,7 +202,9 @@ You can talk to me here the way you would talk to a person on the team. I keep t
 The project is ready if all of the following are true at the same time:
 
 - the team's cloud repository is open in Cursor Cloud;
+- the host saved the personal secrets of step 5 once, including `OPS_CATALOG_READ_TOKEN` as a Runtime Secret, and a new cloud assistant listed the catalog with no remote-catalog error;
 - the host saved the two rules of step 5 once;
+- in the Grops workshop cloud, the host also saved the leftover-cleanup secret and rules from `specs/harness.md`;
 - the new member got a Cursor account, talked with Grok in their chat, got the welcome in their cloud chat, and installed nothing.
 
 Premium is ready separately, only for the person who chose it: the person saved their own personal Anthropic Console key as the secret `ANTHROPIC_API_KEY`, the check `claude --bare -p "say ok"` got `ok`, and the Claude Code CLI closed. For a member, their standing cloud agent runs this check itself.

@@ -166,6 +166,21 @@ describe("ops_nodes_list", () => {
     expect(folder).toEqual({ error: "catalog path is outside nodes/work-plan/" });
   });
 
+  test("an Origin symlink in an artifact folder is refused", async () => {
+    const fetchImpl = (async (input: string | URL | Request) => {
+      const url = String(input);
+      const json = (value: unknown) => new Response(JSON.stringify(value), { status: 200 });
+      if (url.includes("/namespaces")) return json({ namespaces: [{ namespace: { slug: "acme" } }] });
+      if (url.includes("/repos/acme?")) return json({ repositories: [{ name: "ops-catalog", owner: { slug: "acme" } }] });
+      if (url.includes("path=nodes%2Fwork-plan")) {
+        return json({ entries: [{ name: "link", path: "nodes/work-plan/link", type: "symlink" }] });
+      }
+      return new Response("", { status: 404 });
+    }) as typeof fetch;
+    const folder = await readCatalogFolder({ OPS_CATALOG_READ_TOKEN: "read" }, "work-plan", fetchImpl, "node");
+    expect(folder).toEqual({ error: "catalog nodes/work-plan contains a symlink" });
+  });
+
   test("entry is required and holds only input json and a path inside the folder", () => {
     const withEntry = (entry: string) => oneNode.replace("    entry: { input: json, path: scripts/run.mjs }\n", entry);
     expect(parseCatalog(oneNode)[0].entry).toEqual({ input: "json", path: "scripts/run.mjs" });

@@ -20,6 +20,8 @@ The catalog lists the artifacts of this project with their contracts and version
 
 A node, supernode, or genagent in `ops-catalog` ships with its own tests and specs inside its folder. `ops-base` holds no artifacts, so it holds no artifact tests or specs. It holds the project specs, the tests of the base itself, and the engine tests of supernodes and genagents. The client may change this repository locally, and `bun test` checks those changes.
 
+Version 1 decision: `ops-catalog` is one flat catalog, with no live/non-live split and no alpha or beta mark. A client with an active subscription API key may publish a node, a supernode, or a genagent: the client agent pushes the artifact into a temporary GitHub repository, and the Grops side reads those files through the GitHub API and commits them to `ops-catalog` on Origin. After that, every client with an active subscription API key can receive it through the grant. Version 1 has no subscription-level filter, no approve gate, and no client catalog. Those, the version 2 live/non-live split, and token revocation are version 2. The rule is in `specs/catalog.md`.
+
 Before you propose, create, or change a generative agent, read `.claude/skills/build-genagent/SKILL.md` and follow it. Before you name or build a node, read `.claude/skills/build-node/SKILL.md` and follow it. For a supernode, read `.claude/skills/build-supernode/SKILL.md`. Do not assemble from memory. The genagent workflow file is `genagents/<id>/genagent.yaml`.
 
 When the client asks for onboarding, follow `.claude/skills/domain-onboarding/SKILL.md`. When the host wants to add a member, says they added one, writes `NEW_MEMBER_ADDED`, or sends a message for a member, follow that same skill.
@@ -48,7 +50,7 @@ A fresh clone does not contain branch `journal`. The delivery script fetches tha
 
 ## Always
 
-- The Cloud Agents key lives in an HTTP secret, never in the repository.
+- The Cloud Agents key lives in a Cursor Cloud secret, never in the repository. The host saves `GROK_API_KEY` as a personal HTTP Secret for `api.cursor.com` with Bearer when that type is open, otherwise as a personal Runtime Secret. `GROK_TEAM_API_KEY` and `OPS_CATALOG_READ_TOKEN` are personal Runtime Secrets of the host.
 - Do not send a link.
 - Do not put `ANTHROPIC_API_KEY` in the repo or in a prompt.
 - Do not watch branch `journal` with the outbox trigger.

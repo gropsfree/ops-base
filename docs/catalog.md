@@ -2,7 +2,9 @@
 
 Recommendation of 2026-12-18, checked against the code on 2026-12-21. The code reads the folders `nodes/<name>/`, `supernodes/<name>/`, and `genagents/<name>/`. The grant copies all files of the artifact folder and puts `domain-catalog.yaml` and `domain-catalog.lock` of the granted names into the temporary repository. The client applies them with the command `ops_grant_apply`.
 
-One permanent repository on Cursor Origin: `grops/ops-catalog`. The location and lookup rule are in `specs/catalog.md`. The client does not clone it. The MCP server reads it with `OPS_CATALOG_READ_TOKEN`. No `manifest.json` is made inside the artifact folder. The list of files is not written in `domain-catalog.yaml`. The catalog and the lock of one ops project are individual to that domain.
+One permanent repository on Cursor Origin: `grops/ops-catalog`. The location and lookup rule are in `specs/catalog.md`. The client does not clone it. The MCP server reads it with `OPS_CATALOG_READ_TOKEN`. The host saves that token as a personal Runtime Secret in Cursor Cloud. The token is not written to the repository or the chat. No `manifest.json` is made inside the artifact folder. The list of files is not written in `domain-catalog.yaml`. The catalog and the lock of one ops project are individual to that domain.
+
+Version 1: `ops-catalog` is one flat catalog. It has no live/non-live split and no alpha or beta mark. A client with an active subscription API key may publish a node, a supernode, or a genagent: the client agent pushes the artifact folder into a temporary GitHub repository, and the Grops side reads those files through the GitHub API and commits them to `ops-catalog` on Origin. A Grops developer may publish the same way. After that the artifact is available to every client through the grant by subscription API key. Version 1 has no subscription-level filter, no approve gate, and no client catalog. The client does not clone `ops-catalog`. The version 2 plan is in `specs/catalog.md`.
 
 ## Folders
 

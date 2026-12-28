@@ -312,7 +312,7 @@ globalThis.fetch = (async (input: unknown, init?: RequestInit) => {
 }) as typeof fetch;
 `);
     const script = join(import.meta.dir, "..", ".claude", "scripts", "deliver-outbox.ts");
-    const env: NodeJS.ProcessEnv = { ...process.env, CURSOR_API_KEY: "token", REPO_URL: repo };
+    const env: NodeJS.ProcessEnv = { ...process.env, GROK_API_KEY: "token", REPO_URL: repo };
     for (const key of ["OUTBOX_SHA", "OUTBOX_BRANCH", "OUTBOX_TO", "JOURNAL_REMOTE"]) delete env[key];
     const result = spawnSync(process.execPath, ["--preload", mock, script], { cwd, encoding: "utf8", env });
     expect(`${result.status} ${result.stderr}`).toBe("0 ");
@@ -851,7 +851,7 @@ globalThis.fetch = (async (input: unknown, init?: RequestInit) => {
 }) as typeof fetch;
 `);
     writeFileSync(join(cwd, "bunfig.toml"), `preload = [${JSON.stringify(mock.replaceAll("\\", "/"))}]\n`);
-    const env: NodeJS.ProcessEnv = { ...process.env, CURSOR_API_KEY: "token", CURSOR_TEAM_API_KEY: "team", REPO_URL: "https://github.com/acme/ops" };
+    const env: NodeJS.ProcessEnv = { ...process.env, GROK_API_KEY: "token", GROK_TEAM_API_KEY: "team", REPO_URL: "https://github.com/acme/ops" };
     for (const key of ["OUTBOX_SHA", "OUTBOX_BRANCH", "OUTBOX_TO", "JOURNAL_REMOTE", "CURSOR_TEAM_ID"]) delete env[key];
     const push = (message: string) => {
       git(cwd, ["commit", "--allow-empty", "-m", message]);
@@ -942,7 +942,7 @@ globalThis.fetch = (async (input: unknown, init?: RequestInit) => {
     expect(await watch(401, {})).toBe(1);
     expect(lines.at(-1)).toBe("TEAM_REFUSED 401");
     expect(await watch(200, { teamMembers }, "")).toBe(1);
-    expect(lines.at(-1)).toBe("NOT_SET CURSOR_TEAM_API_KEY");
+    expect(lines.at(-1)).toBe("NOT_SET GROK_TEAM_API_KEY");
     expect(started).toHaveLength(0);
   }, 30_000);
 

@@ -32,7 +32,7 @@ Start with `bun src/cli.ts ops_skeleton supernode <name>`. It copies `skeletons/
 
 The folder holds the route body at its root (`route.ts`, `route.js`, or `route.mjs`), the generated `route.mmd`, and the reserved directories `scripts/`, `config/`, and `meta/`, and, once it has a spec, `specs/` with `INDEX.md` (build-node section 7). Version 1 does not run a script in `scripts/`. A supernode published in `ops-catalog` keeps its own test in `scripts/`; the folder root refuses it. The route's choices and the joins between steps live in the supernode's own spec; each inner node keeps its own spec in its own folder. Any other file at the folder root stops the build and the run.
 
-The catalog record declares `entry` the same way a node does (build-node section 7), and `entry.path` names the route file: `entry: { input: json, path: route.ts }`. The contract still does not say that the inside is a route, a script, or a model call.
+The catalog record declares `entry` the same way a node does (build-node section 7), and `entry.path` names the route file: `entry: { input: json, path: route.ts }`. The contract still does not say that the inside is a route, a script, or a model call. Publication into `ops-catalog` uses the same `POST /publish` path as a node (build-node section 7).
 
 The body runs in its own process with the folder as its working directory, and delivery copies only the folder. Keep every path inside it: import nothing, not even a type from `../../src`. `ops_build` checks the route's shape, so the body needs no type import.
 

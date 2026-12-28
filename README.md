@@ -20,6 +20,8 @@ This repository is the Grops skeleton for your project. It holds the code, the s
 
 You receive nodes, supernodes, and generative agents through one temporary GitHub repository per request. Your agent sends the artifact list with the subscription key. Only the requested artifacts are copied from `ops-catalog` into that repository, with a read-only deploy key. The window is five minutes; then the repository and the key are deleted. One repository is created per request, not per node. A repeat is a new cycle. The delivery itself runs on the Grops side. Its code is not part of this skeleton.
 
+You may publish a node, a supernode, or a generative agent that you created here. Your agent asks for a temporary GitHub repository with the same subscription key, receives a write deploy key, pushes the artifact folder, and asks the Grops side to finish. The Grops side reads that repository and commits the artifact to `ops-catalog`. You do not clone `ops-catalog`. The publication rule is in `specs/catalog.md`.
+
 ## Subscriptions
 
 A subscription key is issued by hand, once, and not in a shared chat. An inactive or unknown key is refused: `api key is invalid` or `subscription is inactive`. The key is not written into git, the chat, or this repository.

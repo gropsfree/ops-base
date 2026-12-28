@@ -246,6 +246,13 @@ async function pages(
   return { error: "catalog listing is truncated" };
 }
 
+export async function locateOpsCatalog(
+  env: NodeJS.ProcessEnv = process.env,
+  fetchImpl: typeof fetch = fetch,
+): Promise<{ owner: string; repo: string } | { error: string }> {
+  return locate(CATALOG_REPO, readToken(env), fetchImpl);
+}
+
 async function locate(
   repo: string,
   token: string | undefined,
@@ -277,7 +284,7 @@ async function locate(
   return matches[0];
 }
 
-function insideFolder(folder: string, path: string): boolean {
+export function insideFolder(folder: string, path: string): boolean {
   if (!path.startsWith(`${folder}/`)) return false;
   return path
     .slice(folder.length + 1)
@@ -285,11 +292,11 @@ function insideFolder(folder: string, path: string): boolean {
     .every((segment) => segment.length > 0 && segment !== "." && segment !== "..");
 }
 
-function decodeFile(body: unknown): Buffer | undefined {
+export function decodeFile(body: unknown): Buffer | undefined {
   if (body === null || typeof body !== "object") return undefined;
   const row = body as { type?: string; encoding?: string; content?: string };
   if (row.type === "dir" || typeof row.content !== "string") return undefined;
-  return Buffer.from(row.content, row.encoding === "base64" || row.encoding === undefined ? "base64" : "utf8");
+  return Buffer.from(row.content.replaceAll("\n", ""), row.encoding === "base64" || row.encoding === undefined ? "base64" : "utf8");
 }
 
 async function catalogFile(
@@ -310,7 +317,51 @@ async function catalogFile(
   return { bytes };
 }
 
-type FolderFile = { path: string; bytes: Buffer };
+export type FolderFile = { path: string; bytes: Buffer };
+
+export type RemoteEntry = { name: string; path: string; type: string };
+
+export type RemoteContents =
+  | { kind: "dir"; entries: RemoteEntry[] }
+  | { kind: "file"; bytes: Buffer }
+  | { error: string };
+
+/** Walk one artifact folder through a contents reader. GitHub folder reads use this walk. */
+export async function listRemoteFolder(
+  folder: string,
+  readPath: (path: string) => Promise<RemoteContents>,
+  prefix = "",
+): Promise<FolderFile[] | { error: string }> {
+  const listed = await readPath(prefix ? `${folder}/${prefix}` : folder);
+  if ("error" in listed) return listed;
+  if (listed.kind !== "dir") return { error: "catalog repository is unavailable" };
+  const files: FolderFile[] = [];
+  for (const entry of listed.entries) {
+    if (entry.name.length === 0 || entry.name === "." || entry.name === "..") continue;
+    if (entry.name.includes("/") || entry.name.includes("\\")) {
+      return { error: `catalog path is outside ${folder}/` };
+    }
+    const rel = prefix ? `${prefix}/${entry.name}` : entry.name;
+    if (isReputationPath(rel)) continue;
+    const path = entry.path || `${folder}/${rel}`;
+    if (!insideFolder(folder, path)) {
+      return { error: `catalog path is outside ${folder}/` };
+    }
+    if (entry.type === "dir") {
+      const nested = await listRemoteFolder(folder, readPath, rel);
+      if ("error" in nested) return nested;
+      files.push(...nested);
+      continue;
+    }
+    if (entry.type === "symlink") return { error: `catalog ${folder} contains a symlink` };
+    const file = await readPath(path);
+    if ("error" in file) return file;
+    if (file.kind !== "file") return { error: "catalog repository is unavailable" };
+    files.push({ path: rel, bytes: file.bytes });
+  }
+  files.sort((a, b) => (a.path < b.path ? -1 : a.path > b.path ? 1 : 0));
+  return files;
+}
 
 async function listOriginFolder(
   token: string | undefined,
@@ -350,6 +401,7 @@ async function listOriginFolder(
       files.push(...nested);
       continue;
     }
+    if (row.type === "symlink") return { error: `catalog ${folder} contains a symlink` };
     const file = await catalogFile(token, owner, repo, path, fetchImpl);
     if ("error" in file) return file;
     files.push({ path: rel, bytes: file.bytes });

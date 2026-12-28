@@ -1,5 +1,5 @@
 const name = "ANTHROPIC_API_KEY";
-const cursorKey = process.env.CURSOR_API_KEY ?? "";
+const cursorKey = process.env.GROK_API_KEY ?? "";
 const value = process.env[name] ?? "";
 
 if (cursorKey.length === 0 || value.length === 0) {

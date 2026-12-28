@@ -18,7 +18,7 @@ Nested `AGENTS.md` files per folder are not kept here: an area crosses several r
 |---|---|---|---|
 | Outbox and delivery | `specs/outbox.md` | live | `src/`, `.claude/scripts/`, `.claude/automations/`, `.claude/profiles/`, `.claude/skills/` |
 | Journal and pruning | `specs/journal.md` | live | `src/`, `.claude/scripts/`, `.claude/automations/` |
-| Catalog | `specs/catalog.md` | live | `src/`, `nodes/`, `supernodes/`, `genagents/`, `skeletons/`, `docs/`, `.cursor/`, `domain-catalog.yaml` |
+| Catalog | `specs/catalog.md` | live | `src/`, `nodes/`, `supernodes/`, `genagents/`, `skeletons/`, `docs/`, `.cursor/`, `.claude/automations/`, `domain-catalog.yaml` |
 | Assembly | `specs/assemble.md` | live | `src/`, `.claude/skills/`, `nodes/`, `supernodes/`, `genagents/`, `domain-catalog.lock` |
 | Generative agent folder | `specs/genagent.md` | live | `genagents/`, `.claude/skills/` |
 | Node runtime | `specs/node-runtime.md` | live | `src/`, `nodes/`, `supernodes/`, `genagents/`, `skeletons/` |
